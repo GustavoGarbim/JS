@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Just do it.</title>
+    <link rel="icon" href="img/favicon.png" />
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <h1>Just do it.</h1>
+    <input placeholder="Type what you want to do." type="text" />
+    <button>I will do it.</button>
+
+    <p id="datetime"></p>
+
+    <div id="Tasks-Container"></div>
+    <script>
+      const input = document.querySelector("input");
+      const button = document.querySelector("body > button");
+      const tasksContainer = document.querySelector("#Tasks-Container");
+
+      button.addEventListener("click", function () {
+        const text = input.value;
+
+        if (text.trim() === "") {
+          alert("Please, write a task.");
+          return;
+        }
+
+        const newTask = `
+            <div class="Task-Box">
+                <h3>${text}</h3>
+                <div class="Button-TaskBox">
+                    <button class="Exclude">Exclude</button>
+                    <button class="Edit">Edit</button>
+                    <button class="Done">Done</button>
+                </div>
+            </div>
+        `;
+
+        tasksContainer.insertAdjacentHTML("beforeend", newTask);
+        input.value = "";
+        input.focus();
+      });
+
+      tasksContainer.addEventListener("click", function (event) {
+        if (event.target.classList.contains("Exclude")) {
+          const taskBox = event.target.closest(".Task-Box");
+          taskBox.remove();
+        }
+
+        if (event.target.classList.contains("Edit")) {
+          const taskBox = event.target.closest(".Task-Box");
+          const taskTextElement = taskBox.querySelector("h3");
+          const newText = prompt(
+            "Edit your task: ",
+            taskTextElement.innerText,
+          );
+
+          if (newText !== null && newText.trim() !== "") {
+            taskTextElement.innerText = newText;
+          }
+        }
+
+        if(event.target.classList.contains("Done")){
+          const taskBox = event.target.closest(".Task-Box");
+          const buttonDone = event.target;
+
+          taskBox.classList.toggle("completed");
+
+          if(taskBox.classList.contains("completed")){
+            buttonDone.innerText = "Undo";
+            buttonDone.classList.add("undo-state");
+          } else{
+            buttonDone.innerText = "Done";
+
+            buttonDone.classList.remove("undo-state");
+          }
+        }
+      });
+      var dt = new Date();
+      document.getElementById("datetime").innerHTML = dt.toLocaleString();
+    </script>
+  </body>
+</html>

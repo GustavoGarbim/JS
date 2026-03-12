@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM</title>
+    <style>
+      :root {
+        --primary: #6366f1;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 600px;
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      }
+
+      h1 {
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 10px;
+      }
+
+      .input-group {
+        margin: 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      input,
+      textarea {
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: white;
+        font-size: 16px;
+      }
+
+      button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: opacity 0.2s;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      #display {
+        margin-top: 30px;
+        padding: 20px;
+        background: #334155;
+        border-left: 5px solid var(--primary);
+        min-height: 50px;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Laboratorio Dev 🚀</h1>
+      <select id="seletorExercicio">
+        <option value="0"></option>
+        <option value="1">Exercício 1: Troca de Título</option>
+        <option value="2">Exercício 2: O Contador</option>
+        <option value="3">Exercício 3: Gerador de Torre</option>
+        <option value="4">Exercício 4: Alterador de Cor</option>
+        <option value="5">Exercício 5: Criador de Lista</option>
+        <option value="6">Exercicio 6: Soma dos Pares</option>
+        <option value="7">Exercicio 7: Espelho de Texto</option>
+      </select>
+      <p id="instrucao">Selecione um exercicio acima 👆</p>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="inputPrincipal"
+          placeholder="Digite algo aqui..."
+        />
+        <button id="btnAcao">Executar Lógica</button>
+      </div>
+
+      <div id="display">O resultado aparecerá aqui...</div>
+      <ul id="lista"></ul>
+    </div>
+
+    <script>
+      let contador = 0;
+
+      const btn = document.getElementById("btnAcao");
+      const seletor = document.getElementById("seletorExercicio");
+      const input = document.getElementById("inputPrincipal");
+      const display = document.getElementById("display");
+      const titulo = document.querySelector("h1");
+      const instrucao = document.getElementById("instrucao");
+      const lista = document.getElementById("lista");
+      const exercicioAtivo = seletor.value;
+
+      function towerBuilder(nFloors) {
+        let torree = [];
+
+        for (let i = 0; i < nFloors; i++) {
+          let andar = "";
+          for (let x = 0; x < nFloors - i - 1; x++) {
+            andar += " ";
+          }
+          for (let u = 0; u < i * 2 + 1; u++) {
+            andar += "*";
+          }
+          for (let x = 0; x < nFloors - i - 1; x++) {
+            andar += " ";
+          }
+          torree.push(andar);
+        }
+        return torree;
+      }
+
+      seletor.addEventListener("change", () => {
+        const exercicioAtivo = seletor.value;
+        display.innerText = "O resultado aparecerá aqui...";
+        input.value = "";
+
+        if (exercicioAtivo === "1") {
+          instrucao.innerText = "Aperte o botão para concluir o desafio:";
+        } else if (exercicioAtivo === "2") {
+          instrucao.innerText = "Digite quanto quer somar e aperte o botão:";
+        } else if (exercicioAtivo === "3") {
+          instrucao.innerText = "Digite o número de andares da sua torre:";
+        } else if (exercicioAtivo === "4") {
+          instrucao.innerText =
+            "Digite o nome da cor ou código (ex: red, #000):";
+        } else if (exercicioAtivo === "5") {
+          instrucao.innerText =
+            "Digite o nome da tarefa que deseja adicionar na lista:";
+        } else if (exercicioAtivo === "6") {
+          instrucao.innerText =
+            "Digite os números que deseja separar e obter a soma dos pares:";
+        } else if (exercicioAtivo === "7") {
+          instrucao.innerText =
+            "Digite algumas palavras e veja-as em tempo real:";
+        }
+
+        if (seletor.value === "5") {
+          lista.style.display = "block";
+          instrucao.innerText = "Digite uma tarefa e clique no botão:";
+        } else {
+          lista.style.display = "none";
+        }
+      });
+
+      input.addEventListener("input", () => {
+        const exercicioAtivo = seletor.value;
+        if (exercicioAtivo === "7") {
+          display.innerText = input.value;
+        }
+      });
+
+      btn.addEventListener("click", () => {
+        if (exercicioAtivo === "1") {
+          titulo.innerText = "Desafio 1 Concluído! 🏆";
+          titulo.style.color = "#6366f1";
+        } else if (exercicioAtivo === "2") {
+          contador += Number(input.value || 1);
+          display.innerText = `Contagem: ${contador}`;
+        } else if (exercicioAtivo === "3") {
+          const andares = Number(input.value);
+          const torre = towerBuilder(andares);
+          display.innerText = torre.join("\n");
+        } else if (exercicioAtivo == "4") {
+          const corSelecionada = input.value;
+          display.style.backgroundColor = corSelecionada;
+          display.innerText = `Cor de fundo alterada para: ${corSelecionada}`;
+          display.style.color = "white";
+        } else if (exercicioAtivo == "5") {
+          if (input.value !== "") {
+            const novoItem = document.createElement("li");
+            novoItem.innerText = input.value;
+            lista.appendChild(novoItem);
+            input.value = "";
+          } else {
+            alert("digite algo para adicionar a lista!");
+          }
+        } else if (exercicioAtivo === "6") {
+          if (input.value !== "") {
+            const lista = input.value.split(",");
+            let soma = 0;
+            let pares = [];
+            const novoCampo = document.createElement("p");
+            for (let i = 0; i < lista.length; i++) {
+              if (lista[i] % 2 == 0) {
+                pares.push(lista[i]);
+                soma += Number(lista[i]);
+              }
+            }
+            display.innerText = "Lista de numeros" + pares;
+            novoCampo.innerText = "Soma dos Pares: " + soma;
+            display.appendChild(novoCampo);
+          }
+        } else if(exercicioAtivo === "8"){
+          
+        }
+      });
+    </script>
+  </body>
+</html>
