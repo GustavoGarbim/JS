@@ -12,6 +12,7 @@
     <input placeholder="Type what you want to do." type="text" />
     <button>I will do it.</button>
 
+    <p id="date"></p>
     <p id="datetime"></p>
 
     <div id="Tasks-Container"></div>
@@ -29,15 +30,15 @@
         }
 
         const newTask = `
-            <div class="Task-Box">
-                <h3>${text}</h3>
-                <div class="Button-TaskBox">
-                    <button class="Exclude">Exclude</button>
-                    <button class="Edit">Edit</button>
-                    <button class="Done">Done</button>
-                </div>
-            </div>
-        `;
+                  <div class="Task-Box">
+                      <h3>${text}</h3>
+                      <div class="Button-TaskBox">
+                          <button class="Exclude">Exclude</button>
+                          <button class="Edit">Edit</button>
+                          <button class="Done">Done</button>
+                      </div>
+                  </div>
+              `;
 
         tasksContainer.insertAdjacentHTML("beforeend", newTask);
         input.value = "";
@@ -45,42 +46,78 @@
       });
 
       tasksContainer.addEventListener("click", function (event) {
+        const taskBox = event.target.closest(".Task-Box");
         if (event.target.classList.contains("Exclude")) {
-          const taskBox = event.target.closest(".Task-Box");
-          taskBox.remove();
-        }
-
-        if (event.target.classList.contains("Edit")) {
-          const taskBox = event.target.closest(".Task-Box");
-          const taskTextElement = taskBox.querySelector("h3");
-          const newText = prompt(
-            "Edit your task: ",
-            taskTextElement.innerText,
+          const newTask = prompt(
+            "Do you really want to exclude this task? (yes/no)."
           );
-
-          if (newText !== null && newText.trim() !== "") {
-            taskTextElement.innerText = newText;
+          let formatReply = newTask.toLowerCase();
+          if(formatReply === "yes" || formatReply === "y" || formatReply === "ye"){
+            taskBox.remove();
+            alert("The task was deleted.");
+          }
+          else{
+            alert("The task was not excluded.");
           }
         }
 
-        if(event.target.classList.contains("Done")){
-          const taskBox = event.target.closest(".Task-Box");
+        if (event.target.classList.contains("Edit")) {
+          if (!taskBox.classList.contains("completed")) {
+            const taskTextElement = taskBox.querySelector("h3");
+            const newText = prompt(
+              "Edit your task: ",
+              taskTextElement.innerText,
+            );
+
+            if (newText !== null && newText.trim() !== "") {
+              taskTextElement.innerText = newText;
+            }
+          } else {
+            const newText = alert("You can not edit tasks already done.");
+          }
+        }
+
+        if (event.target.classList.contains("Done")) {
           const buttonDone = event.target;
 
           taskBox.classList.toggle("completed");
 
-          if(taskBox.classList.contains("completed")){
+          if (taskBox.classList.contains("completed")) {
             buttonDone.innerText = "Undo";
             buttonDone.classList.add("undo-state");
-          } else{
+          } else {
             buttonDone.innerText = "Done";
 
             buttonDone.classList.remove("undo-state");
           }
         }
       });
-      var dt = new Date();
-      document.getElementById("datetime").innerHTML = dt.toLocaleString();
+
+      // var dt = new Date();
+      // document.getElementById("datetime").innerHTML = dt.toLocaleString();
+
+      function DateTime() {
+        const dt = new Date();
+
+        let hours = dt.getHours();
+        let minutes = dt.getMinutes();
+        let seconds = dt.getSeconds();
+
+        let day = dt.getDate();
+        let month = dt.getMonth();
+        let year = dt.getFullYear();
+
+        const format = (num) => String(num).padStart(2, "0");
+
+        const formatHour = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+        const formatDate = `${format(day)}/${format(month)}/${year}`;
+
+        document.getElementById("datetime").textContent = formatHour;
+        document.getElementById("date").textContent = formatDate;
+      }
+
+      setInterval(DateTime, 1000);
+      DateTime();
     </script>
   </body>
 </html>
