@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Just do it.</title>
+    <link rel="icon" href="img/favicon.png" />
+    <link rel="stylesheet" href="refac.css" />
+  </head>
+  <body>
+    <h1>Just do it.</h1>
+    <button>Create new task.</button>
+
+    <div id="backdrop">
+      <div id="modal">
+        <input type="text" id="Title" />
+        <textarea id="description"></textarea>
+        <select id="options">
+          <option value="0">Status</option>
+          <option value="1">To do.</option>
+          <option value="2">Doing.</option>
+          <option value="3">Done.</option>
+        </select>
+        <button id="Save">I will do it.</button>
+        <button id="Close">Close</button>
+      </div>
+    </div>
+
+    <p id="date"></p>
+    <p id="datetime"></p>
+
+    <div id="Tasks-Container"></div>
+    <script>
+      const title = document.querySelector("#Title");
+      const description = document.querySelector("#description");
+      const options = document.querySelector("#options");
+
+      const button = document.querySelector("body > button");
+      const buttonClose = document.querySelector("#Close");
+      const buttonSave = document.querySelector("#Save");
+      const tasksContainer = document.querySelector("#Tasks-Container");
+      const modal = document.getElementById("modal");
+      const backdrop = document.getElementById("backdrop");
+
+      const isCompleted = status === "3" ? "completed" : "";
+
+      button.onclick = function (e) {
+        e.preventDefault();
+        modal.style.display = "block";
+        backdrop.style.display = "block";
+      };
+
+      buttonClose.onclick = function (e) {
+        e.preventDefault();
+        modal.style.display = "none";
+        backdrop.style.display = "none";
+      };
+
+      buttonSave.addEventListener("click", function () {
+        let text = title.value;
+        let desc = description.value;
+        let status = options.value;
+
+        if (text.trim() === "") {
+          alert("Please, write a task.");
+          return;
+        }
+
+        const newTask = `
+        <div class="Task-Box ${isCompleted}">
+            <h3>${text}</h3>
+            <p>${desc}</p>
+            <select class="task-status">
+                <option value="1" ${status === "1" ? "selected" : ""}>To do.</option>
+                <option value="2" ${status === "2" ? "selected" : ""}>Doing.</option>
+                <option value="3" ${status === "3" ? "selected" : ""}>Done.</option>
+            </select>
+            <div class="Button-TaskBox">
+                <button class="Exclude">Exclude</button>
+                <button class="Edit">Edit</button>
+                </div>
+        </div>
+    `;
+
+        tasksContainer.insertAdjacentHTML("beforeend", newTask);
+
+        title.value = "";
+        description.value = "";
+        options.value = "0";
+
+        modal.style.display = "none";
+        backdrop.style.display = "none";
+      });
+
+      tasksContainer.addEventListener("click", function (event) {
+        const taskBox = event.target.closest(".Task-Box");
+        if (event.target.classList.contains("Exclude")) {
+          const newTask = prompt(
+            "Do you really want to exclude this task? (yes/no).",
+          );
+          let formatReply = newTask.toLowerCase();
+          if (
+            formatReply === "yes" ||
+            formatReply === "y" ||
+            formatReply === "ye"
+          ) {
+            taskBox.remove();
+            alert("The task was deleted.");
+          } else {
+            alert("The task was not excluded.");
+          }
+        }
+
+        if (event.target.classList.contains("Edit")) {
+          if (!taskBox.classList.contains("completed")) {
+            const taskTextElement = taskBox.querySelector("h3");
+            const newText = prompt(
+              "Edit your task: ",
+              taskTextElement.innerText,
+            );
+
+            if (newText !== null && newText.trim() !== "") {
+              taskTextElement.innerText = newText;
+            }
+          } else {
+            const newText = alert("You can not edit tasks already done.");
+          }
+        }
+      });
+
+      tasksContainer.addEventListener("change", function (event) {
+        if (event.target.classList.contains("task-status")) {
+          const taskBox = event.target.closest(".Task-Box");
+          const statusValue = event.target.value;
+
+          if (statusValue === "3") {
+            taskBox.classList.add("completed");
+          } else {
+            taskBox.classList.remove("completed");
+          }
+        }
+      });
+
+      function DateTime() {
+        const dt = new Date();
+
+        let hours = dt.getHours();
+        let minutes = dt.getMinutes();
+        let seconds = dt.getSeconds();
+
+        let day = dt.getDate();
+        let month = dt.getMonth();
+        let year = dt.getFullYear();
+
+        const format = (num) => String(num).padStart(2, "0");
+
+        const formatHour = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+        const formatDate = `${format(day)}/${format(month)}/${year}`;
+
+        document.getElementById("datetime").textContent = formatHour;
+        document.getElementById("date").textContent = formatDate;
+      }
+
+      setInterval(DateTime, 1000);
+      DateTime();
+    </script>
+  </body>
+</html>
