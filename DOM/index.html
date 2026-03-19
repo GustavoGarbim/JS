@@ -110,8 +110,6 @@
     </div>
 
     <script>
-      let contador = 0;
-
       const btn = document.getElementById("btnAcao");
       const seletor = document.getElementById("seletorExercicio");
       const input = document.getElementById("inputPrincipal");
@@ -181,10 +179,12 @@
       });
 
       btn.addEventListener("click", () => {
+        const exercicioAtivo = seletor.value;
         if (exercicioAtivo === "1") {
           titulo.innerText = "Desafio 1 Concluído! 🏆";
           titulo.style.color = "#6366f1";
         } else if (exercicioAtivo === "2") {
+          let contador = 0;
           contador += Number(input.value || 1);
           display.innerText = `Contagem: ${contador}`;
         } else if (exercicioAtivo === "3") {
@@ -221,8 +221,7 @@
             novoCampo.innerText = "Soma dos Pares: " + soma;
             display.appendChild(novoCampo);
           }
-        } else if(exercicioAtivo === "8"){
-          
+        } else if (exercicioAtivo === "8") {
         }
       });
     </script>

@@ -13,10 +13,9 @@
 
     <div id="backdrop">
       <div id="modal">
-        <input type="text" id="Title" />
-        <textarea id="description"></textarea>
+        <input type="text" id="Title" placeholder="Title" />
+        <textarea id="description" placeholder="Description"></textarea>
         <select id="options">
-          <option value="0">Status</option>
           <option value="1">To do.</option>
           <option value="2">Doing.</option>
           <option value="3">Done.</option>
@@ -35,14 +34,14 @@
       const description = document.querySelector("#description");
       const options = document.querySelector("#options");
 
+      const dta = new Date();
+
       const button = document.querySelector("body > button");
       const buttonClose = document.querySelector("#Close");
       const buttonSave = document.querySelector("#Save");
       const tasksContainer = document.querySelector("#Tasks-Container");
       const modal = document.getElementById("modal");
       const backdrop = document.getElementById("backdrop");
-
-      const isCompleted = status === "3" ? "completed" : "";
 
       button.onclick = function (e) {
         e.preventDefault();
@@ -66,27 +65,45 @@
           return;
         }
 
+        const statusMap = {
+          1: "todo",
+          2: "doing",
+          3: "completed",
+        };
+
+        const classStatus = statusMap[status] || "";
+
+        const dta = new Date();
+        const dataFormatada = dta.toLocaleString();
+
         const newTask = `
-        <div class="Task-Box ${isCompleted}">
-            <h3>${text}</h3>
-            <p>${desc}</p>
-            <select class="task-status">
-                <option value="1" ${status === "1" ? "selected" : ""}>To do.</option>
-                <option value="2" ${status === "2" ? "selected" : ""}>Doing.</option>
-                <option value="3" ${status === "3" ? "selected" : ""}>Done.</option>
-            </select>
-            <div class="Button-TaskBox">
-                <button class="Exclude">Exclude</button>
-                <button class="Edit">Edit</button>
-                </div>
-        </div>
-    `;
+    <div class="Task-Box ${classStatus}">
+        <h3>${text}</h3>
+        <p class='desc'>${desc}</p>
+        <select class="task-status">
+            <option value="1" ${status === "1" ? "selected" : ""}>To do. 🔎</option>
+            <option value="2" ${status === "2" ? "selected" : ""}>Doing. ⏳</option>
+            <option value="3" ${status === "3" ? "selected" : ""}>Done. ✅</option>
+        </select>
+        <br/>
+        <div class="Button-TaskBox">
+            <div class="Date-Task">
+              <p>Created in: </p>
+              <p>${dataFormatada}</p> </div>
+
+            <div class="Button-Task">
+              <button class="Exclude">Exclude</button>
+              <button class="Edit">Edit</button>
+            </div>
+          </div>
+    </div>
+  `;
 
         tasksContainer.insertAdjacentHTML("beforeend", newTask);
 
         title.value = "";
         description.value = "";
-        options.value = "0";
+        options.value = "1";
 
         modal.style.display = "none";
         backdrop.style.display = "none";
@@ -128,18 +145,32 @@
         }
       });
 
-      tasksContainer.addEventListener("change", function (event) {
+      tasksContainer.addEventListener("change",  (event) => {
         if (event.target.classList.contains("task-status")) {
           const taskBox = event.target.closest(".Task-Box");
-          const statusValue = event.target.value;
-
-          if (statusValue === "3") {
-            taskBox.classList.add("completed");
-          } else {
-            taskBox.classList.remove("completed");
-          }
+          Status(event);
         }
       });
+
+      function Status(event) {
+        const taskBox = event.target.closest(".Task-Box");
+        const statusValue = event.target.value;
+
+        taskBox.classList.remove("todo", "doing", "completed");
+        taskBox.style.backgroundColor = "";
+
+        switch (statusValue) {
+          case "1":
+            taskBox.classList.add("todo");
+            break;
+          case "2":
+            taskBox.classList.add("doing");
+            break;
+          case "3":
+            taskBox.classList.add("completed");
+            break;
+        }
+      }
 
       function DateTime() {
         const dt = new Date();
@@ -149,7 +180,7 @@
         let seconds = dt.getSeconds();
 
         let day = dt.getDate();
-        let month = dt.getMonth();
+        let month = dt.getMonth() + 1;
         let year = dt.getFullYear();
 
         const format = (num) => String(num).padStart(2, "0");
